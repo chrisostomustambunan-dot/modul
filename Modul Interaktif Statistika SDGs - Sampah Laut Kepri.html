@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modul Statistika SDGs - Sampah Laut Kepulauan Riau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#06283D;
+  --teal:#10688C;
+  --ocean:#1B7FA3;
+  --turquoise:#47B5C4;
+  --aqua-light:#E6F8F7;
+  --foam:#F4FBFB;
+  --sand:#FFE8A3;
+  --sand-dark:#F2C84B;
+  --coral:#FF6F59;
+  --coral-dark:#E85A45;
+  --seagrass:#2E8B57;
+  --sun:#FFC93C;
+  --ink:#0B3954;
+  --paper:#FFFFFF;
+  --shadow: 0 10px 30px rgba(6,40,61,0.12);
+  --shadow-sm: 0 4px 12px rgba(6,40,61,0.10);
+  --radius:20px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:linear-gradient(180deg,#EAFBFA 0%, #DCF3F5 40%, #CDEFF2 100%);
+  color:var(--ink);
+  min-height:100vh;
+}
+h1,h2,h3,h4,.display{font-family:'Baloo 2',cursive;}
+.app{
+  display:flex;
+  min-height:100vh;
+}
+
+/* ---------- TOP PROGRESS BAR (signature wave) ---------- */
+.tide-wrap{
+  position:fixed; top:0; left:0; right:0; height:10px; z-index:1000;
+  background:rgba(255,255,255,0.5);
+}
+.tide-fill{
+  height:100%; width:0%;
+  background:linear-gradient(90deg, var(--seagrass), var(--turquoise), var(--ocean));
+  transition:width .4s ease;
+  box-shadow:0 0 12px rgba(27,127,163,0.6);
+}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar{
+  width:300px; min-width:300px;
+  background:linear-gradient(180deg,var(--navy), #0a3a57);
+  color:#fff;
+  padding:26px 16px 90px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.sidebar::-webkit-scrollbar{width:6px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--turquoise); border-radius:4px;}
+.brand{
+  display:flex; align-items:center; gap:10px; margin-bottom:18px; padding:0 6px;
+}
+.brand .wave-emoji{font-size:28px;}
+.brand-text{font-family:'Baloo 2'; font-weight:700; font-size:15px; line-height:1.2;}
+.brand-text small{display:block; font-weight:400; font-size:11px; opacity:.75; font-family:'Nunito';}
+.nav-group-title{
+  font-size:11px; letter-spacing:1.5px; text-transform:uppercase; opacity:.6;
+  margin:18px 8px 8px; font-weight:700;
+}
+.nav-item{
+  display:flex; align-items:center; gap:10px;
+  padding:9px 10px; border-radius:12px; cursor:pointer; margin:2px 4px;
+  font-size:13.5px; font-weight:600; color:rgba(255,255,255,0.85);
+  transition:background .2s, color .2s;
+  user-select:none;
+}
+.nav-item:hover{background:rgba(255,255,255,0.08);}
+.nav-item.active{background:var(--turquoise); color:#06283D;}
+.nav-bullet{
+  width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,0.12);
+  display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0;
+  font-family:'Baloo 2';
+}
+.nav-item.active .nav-bullet{background:#06283D; color:#fff;}
+.nav-item.done .nav-bullet{background:var(--seagrass); color:#fff;}
+.nav-item .nav-label{flex:1;}
+.sidebar-progress{
+  margin:14px 8px 0; background:rgba(255,255,255,0.1); border-radius:10px; padding:10px 12px;
+}
+.sidebar-progress-label{font-size:11px; opacity:.8; margin-bottom:6px;}
+.sidebar-progress-bar{height:8px; background:rgba(255,255,255,0.15); border-radius:6px; overflow:hidden;}
+.sidebar-progress-fill{height:100%; background:linear-gradient(90deg,var(--sun),var(--coral)); width:0%; transition:width .4s;}
+
+/* ---------- MAIN ---------- */
+.main{
+  flex:1; padding:34px 5vw 80px; max-width:980px; margin:0 auto; width:100%;
+}
+.page{display:none; animation:fadeIn .35s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+.card{
+  background:var(--paper); border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:32px 34px; margin-bottom:24px; position:relative; overflow:hidden;
+}
+.card::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:6px;
+  background:linear-gradient(90deg,var(--seagrass),var(--turquoise),var(--ocean),var(--sun),var(--coral));
+}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px; background:var(--aqua-light); color:var(--teal);
+  font-weight:800; font-size:12.5px; letter-spacing:.5px; text-transform:uppercase;
+  padding:6px 14px; border-radius:999px; margin-bottom:14px;
+}
+.page h2.title{font-size:28px; color:var(--navy); margin:0 0 6px; font-weight:700;}
+.page .subtitle{color:#5a7e8c; font-size:15px; margin-bottom:22px; font-weight:600;}
+p, li{font-size:15.5px; line-height:1.75;}
+ul.styled, ol.styled{padding-left:0; list-style:none;}
+ul.styled li, ol.styled li{
+  position:relative; padding:10px 14px 10px 38px; margin-bottom:8px;
+  background:var(--aqua-light); border-radius:12px;
+}
+ul.styled li::before{content:"🌊"; position:absolute; left:12px; top:9px; font-size:14px;}
+ol.styled{counter-reset:item;}
+ol.styled li{counter-increment:item;}
+ol.styled li::before{
+  content:counter(item); position:absolute; left:8px; top:8px;
+  width:22px; height:22px; border-radius:50%; background:var(--ocean); color:#fff;
+  font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center;
+}
+.badge-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:6px;}
+.pill{
+  background:var(--foam); border:2px solid var(--aqua-light); border-radius:999px;
+  padding:8px 16px; font-weight:700; font-size:13.5px; color:var(--teal);
+}
+.identity-table{width:100%; border-collapse:separate; border-spacing:0 10px;}
+.identity-table td{padding:12px 16px; background:var(--aqua-light); border-radius:12px; vertical-align:top;}
+.identity-table td.label{font-weight:800; color:var(--teal); width:220px;}
+.callout{
+  border-radius:16px; padding:18px 20px; margin:18px 0; display:flex; gap:14px; align-items:flex-start;
+}
+.callout.blue{background:#E8F4FB; border-left:6px solid var(--ocean);}
+.callout.green{background:#EAF7EE; border-left:6px solid var(--seagrass);}
+.callout.sand{background:#FFF8E5; border-left:6px solid var(--sand-dark);}
+.callout.coral{background:#FFEEEA; border-left:6px solid var(--coral);}
+.callout .icon{font-size:26px; line-height:1;}
+.callout strong{color:var(--navy);}
+
+/* Cover */
+.cover{
+  border-radius:28px; overflow:hidden; position:relative;
+  background:linear-gradient(160deg,#06283D 0%, #0E5C7E 45%, #1B92A8 75%, #47C6C6 100%);
+  color:#fff; padding:0; box-shadow:var(--shadow);
+}
+.cover-inner{padding:48px 44px 0; position:relative; z-index:2;}
+.cover .sdg-badge{
+  display:inline-flex; align-items:center; gap:8px; background:#0A97D9; color:#fff;
+  font-weight:800; padding:8px 16px; border-radius:999px; font-size:13px; letter-spacing:.4px;
+}
+.cover h1{
+  font-size:clamp(28px,4vw,42px); margin:22px 0 10px; line-height:1.18; max-width:760px;
+  text-shadow:0 2px 12px rgba(0,0,0,0.15);
+}
+.cover .lead{font-size:17px; max-width:620px; opacity:.92; font-weight:600; margin-bottom:18px;}
+.cover-meta{display:flex; gap:14px; flex-wrap:wrap; margin:18px 0 30px;}
+.cover-meta span{
+  background:rgba(255,255,255,0.16); padding:7px 14px; border-radius:999px; font-size:13px; font-weight:700;
+  backdrop-filter:blur(2px);
+}
+.waves{position:relative; height:90px; margin-top:10px;}
+.waves svg{position:absolute; bottom:0; width:100%; height:100%;}
+.beach{
+  background:var(--sand); padding:26px 44px 30px; position:relative; z-index:2;
+}
+.beach .float-row{display:flex; gap:18px; font-size:30px; opacity:.85;}
+
+/* Buttons */
+.btn{
+  display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer;
+  font-family:'Nunito'; font-weight:800; font-size:14.5px; padding:13px 26px; border-radius:14px;
+  transition:transform .15s, box-shadow .15s; box-shadow:var(--shadow-sm);
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(135deg,var(--ocean),var(--teal)); color:#fff;}
+.btn-primary:hover{box-shadow:0 8px 20px rgba(27,127,163,0.4);}
+.btn-coral{background:linear-gradient(135deg,var(--coral),var(--coral-dark)); color:#fff;}
+.btn-coral:hover{box-shadow:0 8px 20px rgba(255,111,89,0.4);}
+.btn-ghost{background:#fff; color:var(--teal); border:2px solid var(--aqua-light);}
+.btn-green{background:linear-gradient(135deg,var(--seagrass),#21704a); color:#fff;}
+.btn-sand{background:linear-gradient(135deg,var(--sun),var(--sand-dark)); color:#5a3d00;}
+.btn:disabled{opacity:.4; cursor:not-allowed;}
+.btn.small{padding:9px 16px; font-size:12.5px; border-radius:10px;}
+
+.nav-buttons{
+  display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:12px;
+}
+.nav-buttons .spacer{flex:1;}
+
+/* Forms */
+label.field-label{display:block; font-weight:800; color:var(--navy); margin-bottom:6px; font-size:14.5px;}
+.hint{font-size:12.5px; color:#7a93a0; margin-top:4px; display:block;}
+input[type=text], input[type=number], textarea, select{
+  width:100%; padding:12px 14px; border-radius:12px; border:2px solid #DCEEF0; font-family:'Nunito';
+  font-size:15px; background:#FBFEFE; color:var(--ink); transition:border-color .2s;
+}
+input:focus, textarea:focus, select:focus{outline:none; border-color:var(--turquoise);}
+textarea{min-height:90px; resize:vertical;}
+.field{margin-bottom:18px;}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.grid-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+@media (max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+.feedback{
+  margin-top:6px; font-weight:800; font-size:13.5px; padding:8px 12px; border-radius:10px; display:none;
+}
+.feedback.show{display:inline-block;}
+.feedback.correct{background:#E1F7E8; color:#1f7a3d;}
+.feedback.wrong{background:#FFE7E3; color:#c43f2e;}
+
+/* Data Table */
+table.data-table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14.5px;}
+table.data-table th{
+  background:var(--ocean); color:#fff; padding:10px 12px; text-align:left; font-weight:700;
+}
+table.data-table td{padding:10px 12px; border-bottom:1px solid #E6F2F4;}
+table.data-table tr:nth-child(even){background:#F6FCFC;}
+
+/* Quiz */
+.quiz-q{background:var(--foam); border-radius:16px; padding:18px 20px; margin-bottom:16px; border:2px solid #E6F8F7;}
+.quiz-q .q-title{font-weight:800; color:var(--navy); margin-bottom:10px; font-size:15px;}
+.quiz-opt{display:flex; align-items:flex-start; gap:10px; padding:9px 12px; border-radius:10px; margin-bottom:6px; cursor:pointer;}
+.quiz-opt:hover{background:#fff;}
+.quiz-opt input{margin-top:3px;}
+
+/* timeline / phase header */
+.phase-head{display:flex; align-items:center; gap:16px; margin-bottom:6px;}
+.phase-num{
+  width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg,var(--ocean),var(--turquoise));
+  color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-size:22px; font-weight:800;
+  flex-shrink:0; box-shadow:var(--shadow-sm);
+}
+.phase-titles .phase-kicker{font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--coral); font-weight:800;}
+.phase-titles h2{margin:2px 0 0;}
+
+/* concept map */
+.map-wrap{overflow-x:auto;}
+
+/* glossary */
+.gloss-item{border-bottom:1px dashed #D9EEF0; padding:14px 0;}
+.gloss-term{font-family:'Baloo 2'; color:var(--teal); font-weight:700; font-size:16px;}
+
+/* final result page */
+.score-hero{
+  border-radius:24px; background:linear-gradient(135deg,var(--navy),var(--ocean)); color:#fff;
+  padding:36px; text-align:center; margin-bottom:24px; box-shadow:var(--shadow);
+}
+.score-hero .big-score{font-family:'Baloo 2'; font-size:64px; font-weight:800; line-height:1;}
+.score-hero .predicate{display:inline-block; margin-top:10px; padding:8px 20px; border-radius:999px; font-weight:800; font-size:14px;}
+.breakdown-row{display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:var(--aqua-light); border-radius:12px; margin-bottom:10px;}
+.breakdown-row .name{font-weight:700; color:var(--navy);}
+.breakdown-row .val{font-family:'Baloo 2'; font-weight:800; color:var(--ocean); font-size:18px;}
+.progress-track{height:14px; background:#E6F2F4; border-radius:10px; overflow:hidden; margin-top:4px;}
+.progress-track .fill{height:100%; border-radius:10px;}
+
+footer.modulfooter{text-align:center; color:#7a93a0; font-size:12.5px; margin-top:20px; padding-bottom:30px;}
+
+@media (max-width:880px){
+  .sidebar{position:fixed; left:-300px; transition:left .25s; z-index:999; box-shadow:6px 0 30px rgba(0,0,0,0.2);}
+  .sidebar.open{left:0;}
+  .menu-toggle{display:flex !important;}
+  .main{padding:60px 16px 80px;}
+  .card{padding:24px 18px;}
+}
+.menu-toggle{
+  display:none; position:fixed; top:16px; left:16px; z-index:1001; width:46px; height:46px; border-radius:14px;
+  background:var(--navy); color:#fff; align-items:center; justify-content:center; font-size:20px; box-shadow:var(--shadow-sm); cursor:pointer; border:none;
+}
+@media print{
+  .sidebar, .menu-toggle, .nav-buttons, .tide-wrap, .no-print, .sidebar-progress{display:none !important;}
+  .main{max-width:100%; padding:0; margin:0;}
+  .page{display:none !important;}
+  .page.active{display:block !important;}
+}
+</style>
+</head>
+<body>
+<div class="tide-wrap"><div class="tide-fill" id="tideFill"></div></div>
+<button class="menu-toggle" id="menuToggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="wave-emoji">🌊</div>
+      <div class="brand-text">Modul Statistika SDGs<small>Sampah Laut Kepulauan Riau</small></div>
+    </div>
+
+    <div class="sidebar-progress">
+      <div class="sidebar-progress-label">Progres Belajarmu</div>
+      <div class="sidebar-progress-bar"><div class="sidebar-progress-fill" id="sideProgressFill"></div></div>
+    </div>
+
+    <div class="nav-group-title">Bagian Awal Modul</div>
+    <div class="nav-item" data-page="0" onclick="goToPage(0)"><span class="nav-bullet">📘</span><span class="nav-label">Cover Modul</span></div>
+    <div class="nav-item" data-page="1" onclick="goToPage(1)"><span class="nav-bullet">1</span><span class="nav-label">Identitas Modul</span></div>
+    <div class="nav-item" data-page="2" onclick="goToPage(2)"><span class="nav-bullet">2</span><span class="nav-label">Deskripsi Modul</span></div>
+    <div class="nav-item" data-page="3" onclick="goToPage(3)"><span class="nav-bullet">3</span><span class="nav-label">Karakteristik Modul</span></div>
+    <div class="nav-item" data-page="4" onclick="goToPage(4)"><span class="nav-bullet">4</span><span class="nav-label">Prasyarat Belajar</span></div>
+    <div class="nav-item" data-page="5" onclick="goToPage(5)"><span class="nav-bullet">5</span><span class="nav-label">Profil Pelajar Pancasila</span></div>
+    <div class="nav-item" data-page="6" onclick="goToPage(6)"><span class="nav-bullet">6</span><span class="nav-label">Capaian Pembelajaran</span></div>
+    <div class="nav-item" data-page="7" onclick="goToPage(7)"><span class="nav-bullet">7</span><span class="nav-label">Tujuan Pembelajaran</span></div>
+    <div class="nav-item" data-page="8" onclick="goToPage(8)"><span class="nav-bullet">8</span><span class="nav-label">Indikator Pencapaian</span></div>
+    <div class="nav-item" data-page="9" onclick="goToPage(9)"><span class="nav-bullet">9</span><span class="nav-label">Peta Konsep</span></div>
+    <div class="nav-item" data-page="10" onclick="goToPage(10)"><span class="nav-bullet">10</span><span class="nav-label">Integrasi SDG 14</span></div>
+    <div class="nav-item" data-page="11" onclick="goToPage(11)"><span class="nav-bullet">11</span><span class="nav-label">Petunjuk Penggunaan</span></div>
+    <div class="nav-item" data-page="12" onclick="goToPage(12)"><span class="nav-bullet">12</span><span class="nav-label">Sarana &amp; Prasarana</span></div>
+    <div class="nav-item" data-page="13" onclick="goToPage(13)"><span class="nav-bullet">13</span><span class="nav-label">Glosarium</span></div>
+
+    <div class="nav-group-title">Mulai Belajar</div>
+    <div class="nav-item" data-page="14" onclick="goToPage(14)"><span class="nav-bullet">📝</span><span class="nav-label">Data Diri Siswa</span></div>
+
+    <div class="nav-group-title">Kegiatan Pembelajaran (PBL)</div>
+    <div class="nav-item" data-page="15" onclick="goToPage(15)"><span class="nav-bullet">1</span><span class="nav-label">Orientasi Masalah</span></div>
+    <div class="nav-item" data-page="16" onclick="goToPage(16)"><span class="nav-bullet">2</span><span class="nav-label">Mengorganisasikan</span></div>
+    <div class="nav-item" data-page="17" onclick="goToPage(17)"><span class="nav-bullet">3</span><span class="nav-label">Penyelidikan (LKPD)</span></div>
+    <div class="nav-item" data-page="18" onclick="goToPage(18)"><span class="nav-bullet">4</span><span class="nav-label">Menyajikan Hasil Karya</span></div>
+    <div class="nav-item" data-page="19" onclick="goToPage(19)"><span class="nav-bullet">5a</span><span class="nav-label">Refleksi &amp; Evaluasi</span></div>
+    <div class="nav-item" data-page="20" onclick="goToPage(20)"><span class="nav-bullet">5b</span><span class="nav-label">Kuis Pemahaman</span></div>
+
+    <div class="nav-group-title">Hasil Akhir</div>
+    <div class="nav-item" data-page="21" onclick="goToPage(21)"><span class="nav-bullet">🏆</span><span class="nav-label">Rapor Nilai Siswa</span></div>
+  </aside>
+
+  <main class="main" id="mainArea">
+    <!-- PAGE 0: COVER -->
+    <section class="page active" id="page-0">
+      <div class="cover">
+        <div class="cover-inner">
+          <span class="sdg-badge">🐢 SDG 14 — Ekosistem Lautan</span>
+          <h1>Pengembangan Modul Pembelajaran Matematika Berbasis Problem Based Learning Terintegrasi SDGs pada Materi Statistika dengan Konteks Sampah Laut di Kepulauan Riau untuk Meningkatkan Literasi Numerasi Siswa SMP</h1>
+          <p class="lead">Belajar statistika sambil menjaga laut Kepulauan Riau — dari data, ke aksi nyata. 🌊♻️📊</p>
+          <div class="cover-meta">
+            <span>📚 Mata Pelajaran: Matematika</span>
+            <span>🏫 Kelas VIII / Fase D</span>
+            <span>🧩 Model: Problem Based Learning</span>
+            <span>🌍 Integrasi: SDG 14</span>
+          </div>
+        </div>
+        <div class="waves">
+          <svg viewBox="0 0 1440 110" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,40 C240,90 480,0 720,40 C960,80 1200,10 1440,50 L1440,110 L0,110 Z" fill="#FFE8A3"></path>
+          </svg>
+        </div>
+        <div class="beach">
+          <div class="float-row">🏖️ 🦀 🐚 🌴 ♻️ 🐢 🌊</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <span class="eyebrow">👋 Selamat Datang, Pejuang Numerasi!</span>
+        <h2 class="title">Modul Interaktif Statistika "Selamatkan Laut Kepri dengan Data"</h2>
+        <p>Modul ini mengajak kamu menjelajahi materi <strong>Statistika</strong> (mean, median, modus, jangkauan, dan kuartil) melalui masalah nyata yaitu <strong>sampah laut di pesisir Kepulauan Riau</strong>. Kamu akan mengisi langsung lembar kerja di modul ini, menjawab kuis, dan melihat nilai akhirmu di bagian penutup. Semua jawabanmu dapat disimpan di perangkatmu sendiri.</p>
+        <div class="badge-row">
+          <span class="pill">⏱️ Estimasi 4–6 JP (4-6 x 40 menit)</span>
+          <span class="pill">👥 Individu &amp; Kelompok</span>
+          <span class="pill">📊 Materi: Statistika</span>
+        </div>
+        <div class="nav-buttons">
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Mulai Jelajahi Modul ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 1: IDENTITAS MODUL -->
+    <section class="page" id="page-1">
+      <div class="card">
+        <span class="eyebrow">📇 Bagian 1</span>
+        <h2 class="title">Identitas Modul</h2>
+        <p class="subtitle">Informasi umum mengenai modul pembelajaran ini.</p>
+        <table class="identity-table">
+          <tr><td class="label">Mata Pelajaran</td><td>Matematika</td></tr>
+          <tr><td class="label">Kelas / Fase</td><td>VIII (Delapan) SMP / Fase D</td></tr>
+          <tr><td class="label">Materi</td><td>Statistika — Penyajian dan Analisis Data (Mean, Median, Modus, Jangkauan, Kuartil)</td></tr>
+          <tr><td class="label">Model Pembelajaran</td><td>Problem Based Learning (PBL)</td></tr>
+          <tr><td class="label">Integrasi SDGs</td><td>SDG 14 — Menjaga Ekosistem Lautan (Life Below Water), konteks sampah laut di Kepulauan Riau</td></tr>
+          <tr><td class="label">Fokus Kemampuan</td><td>Literasi Numerasi Siswa SMP</td></tr>
+          <tr><td class="label">Alokasi Waktu</td><td>4–6 Jam Pelajaran (JP) atau 2–3 kali pertemuan</td></tr>
+          <tr><td class="label">Penyusun</td><td>Tim Peneliti Pengembangan Modul Matematika — Program Studi Pendidikan Matematika (silakan disesuaikan dengan nama penyusun)</td></tr>
+        </table>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: DESKRIPSI MODUL -->
+    <section class="page" id="page-2">
+      <div class="card">
+        <span class="eyebrow">📖 Bagian 2</span>
+        <h2 class="title">Deskripsi Modul</h2>
+        <p>Modul ini merupakan modul pembelajaran matematika interaktif yang dikembangkan melalui penelitian Research and Development (R&amp;D) dengan menerapkan model <strong>Problem Based Learning (PBL)</strong> yang diintegrasikan dengan <strong>Tujuan Pembangunan Berkelanjutan (SDGs) ke-14 — Ekosistem Lautan</strong>. Materi yang dibahas adalah <strong>Statistika</strong>, dengan konteks nyata permasalahan <strong>sampah laut di wilayah pesisir Kepulauan Riau</strong>.</p>
+        <p>Melalui modul ini, peserta didik tidak hanya belajar menghitung mean, median, modus, jangkauan, dan kuartil secara prosedural, tetapi juga diajak untuk <strong>mengumpulkan, menyajikan, menganalisis, dan menafsirkan data nyata</strong> tentang sampah laut sebagai dasar pengambilan keputusan — sebuah keterampilan inti dari <strong>literasi numerasi</strong>.</p>
+        <div class="callout blue">
+          <div class="icon">💡</div>
+          <div><strong>Mengapa konteks sampah laut Kepulauan Riau?</strong><br>Kepulauan Riau memiliki ribuan pulau dan garis pantai yang sangat panjang, sehingga menjadi salah satu wilayah yang rentan terhadap pencemaran sampah laut. Konteks ini dipilih agar pembelajaran matematika terasa dekat, bermakna, dan relevan dengan kehidupan siswa.</div>
+        </div>
+        <p>Modul disusun secara interaktif: peserta didik dapat mengisi lembar kerja secara langsung di dalam modul, mendapatkan umpan balik otomatis untuk beberapa soal, serta melihat rekap nilai akhir di bagian penutup modul.</p>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: KARAKTERISTIK MODUL -->
+    <section class="page" id="page-3">
+      <div class="card">
+        <span class="eyebrow">🧬 Bagian 3</span>
+        <h2 class="title">Karakteristik Modul</h2>
+        <p class="subtitle">Modul ini dirancang dengan ciri khas berikut:</p>
+        <ul class="styled">
+          <li><strong>Kontekstual</strong> — menggunakan permasalahan nyata sampah laut di Kepulauan Riau sebagai konteks belajar statistika.</li>
+          <li><strong>Interaktif</strong> — siswa dapat mengisi langsung lembar kerja, mengerjakan kuis, dan menerima umpan balik secara langsung di dalam modul.</li>
+          <li><strong>Berbasis Masalah (PBL)</strong> — pembelajaran diawali dari masalah nyata, bukan rumus abstrak.</li>
+          <li><strong>Terintegrasi SDGs</strong> — memuat nilai dan aksi nyata terkait SDG 14: Ekosistem Lautan.</li>
+          <li><strong>Mendorong Literasi Numerasi</strong> — siswa berlatih membaca, menafsirkan, dan menggunakan data untuk mengambil keputusan.</li>
+          <li><strong>Kolaboratif</strong> — terdapat kegiatan diskusi dan kerja kelompok pada beberapa fase PBL.</li>
+          <li><strong>Dapat Dipantau Kemajuannya</strong> — dilengkapi indikator progres belajar dan rekap nilai otomatis di akhir modul.</li>
+          <li><strong>Fleksibel</strong> — dapat digunakan secara mandiri oleh siswa maupun dipandu oleh guru di kelas.</li>
+        </ul>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 4: PRASYARAT -->
+    <section class="page" id="page-4">
+      <div class="card">
+        <span class="eyebrow">🔑 Bagian 4</span>
+        <h2 class="title">Prasyarat Pembelajaran</h2>
+        <p class="subtitle">Sebelum mempelajari modul ini, kamu sebaiknya sudah memahami:</p>
+        <ol class="styled">
+          <li>Operasi hitung bilangan bulat dan pecahan (penjumlahan, pengurangan, perkalian, pembagian).</li>
+          <li>Konsep dasar pengumpulan dan pencatatan data sederhana.</li>
+          <li>Membaca tabel dan diagram sederhana (diagram batang, diagram garis).</li>
+          <li>Konsep mengurutkan data dari nilai terkecil ke terbesar.</li>
+          <li>Kemampuan dasar literasi membaca untuk memahami soal cerita/konteks.</li>
+        </ol>
+        <div class="callout sand">
+          <div class="icon">📌</div>
+          <div>Jika ada materi di atas yang belum kamu kuasai, tidak masalah! Modul ini akan membimbingmu selangkah demi selangkah.</div>
+        </div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: PROFIL PELAJAR PANCASILA -->
+    <section class="page" id="page-5">
+      <div class="card">
+        <span class="eyebrow">🧭 Bagian 5</span>
+        <h2 class="title">Profil Pelajar Pancasila yang Dikembangkan</h2>
+        <p class="subtitle">Melalui kegiatan dalam modul ini, dimensi Profil Pelajar Pancasila yang dikembangkan antara lain:</p>
+        <div class="grid-2">
+          <div class="callout blue"><div class="icon">🙏</div><div><strong>Beriman, Bertakwa kepada Tuhan YME, dan Berakhlak Mulia</strong><br>Mensyukuri dan menjaga kelestarian alam, termasuk ekosistem laut, sebagai bentuk akhlak terhadap lingkungan.</div></div>
+          <div class="callout green"><div class="icon">🧠</div><div><strong>Bernalar Kritis</strong><br>Menganalisis data sampah laut secara objektif untuk menarik kesimpulan dan mengambil keputusan.</div></div>
+          <div class="callout sand"><div class="icon">🤝</div><div><strong>Bergotong Royong</strong><br>Berkolaborasi dalam kelompok untuk menyelidiki masalah dan menyajikan hasil karya.</div></div>
+          <div class="callout coral"><div class="icon">🎨</div><div><strong>Kreatif</strong><br>Merancang penyajian data (poster/infografis) yang menarik dan komunikatif.</div></div>
+          <div class="callout blue"><div class="icon">🧍</div><div><strong>Mandiri</strong><br>Mengisi dan menyelesaikan lembar kerja secara bertanggung jawab.</div></div>
+          <div class="callout green"><div class="icon">🌏</div><div><strong>Berkebinekaan Global</strong><br>Menyadari isu sampah laut sebagai isu global yang berdampak pada banyak negara, termasuk Indonesia.</div></div>
+        </div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: CAPAIAN PEMBELAJARAN -->
+    <section class="page" id="page-6">
+      <div class="card">
+        <span class="eyebrow">🎯 Bagian 6</span>
+        <h2 class="title">Capaian Pembelajaran (CP)</h2>
+        <p class="subtitle">Elemen: Analisis Data dan Peluang — Fase D</p>
+        <div class="callout blue">
+          <div class="icon">📜</div>
+          <div>Pada akhir Fase D, peserta didik dapat merumuskan pertanyaan, merencanakan, serta melakukan penyelidikan statistik dengan mengumpulkan, menyajikan, dan menganalisis data untuk menjawab pertanyaan tersebut. Peserta didik dapat menentukan dan menafsirkan ukuran pemusatan data (mean, median, modus) dan ukuran penyebaran data (jangkauan, kuartil, jangkauan interkuartil) dari suatu kumpulan data, serta menggunakan ukuran tersebut untuk membandingkan dua kelompok data dan mengambil keputusan.</div>
+        </div>
+        <p>Capaian ini menjadi dasar dalam merancang seluruh kegiatan pembelajaran di modul ini, mulai dari pengumpulan data sampah laut hingga penafsiran hasil analisis untuk pengambilan keputusan terkait pengelolaan sampah di Kepulauan Riau.</p>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 7: TUJUAN PEMBELAJARAN -->
+    <section class="page" id="page-7">
+      <div class="card">
+        <span class="eyebrow">🏁 Bagian 7</span>
+        <h2 class="title">Tujuan Pembelajaran</h2>
+        <p class="subtitle">Setelah mempelajari modul ini, peserta didik diharapkan dapat:</p>
+        <ol class="styled">
+          <li>Mengidentifikasi dan merumuskan masalah statistika dari isu sampah laut di Kepulauan Riau.</li>
+          <li>Mengumpulkan dan menyajikan data sampah laut dalam bentuk tabel dan diagram.</li>
+          <li>Menentukan mean (rata-rata), median, dan modus dari data sampah laut.</li>
+          <li>Menentukan jangkauan, kuartil, dan jangkauan interkuartil dari data sampah laut.</li>
+          <li>Menafsirkan hasil analisis data statistika untuk mengambil keputusan terkait pengelolaan sampah laut.</li>
+          <li>Mengomunikasikan hasil analisis data dalam bentuk laporan/infografis sederhana.</li>
+          <li>Menunjukkan sikap peduli terhadap kelestarian ekosistem laut sebagai wujud dukungan terhadap SDG 14.</li>
+        </ol>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 8: INDIKATOR -->
+    <section class="page" id="page-8">
+      <div class="card">
+        <span class="eyebrow">✅ Bagian 8</span>
+        <h2 class="title">Indikator Pencapaian Tujuan Pembelajaran</h2>
+        <table class="data-table">
+          <tr><th>Kode</th><th>Indikator</th></tr>
+          <tr><td>3.1</td><td>Menjelaskan pengertian data, populasi, dan sampel dalam konteks sampah laut.</td></tr>
+          <tr><td>3.2</td><td>Menyajikan data sampah laut dalam bentuk tabel distribusi dan diagram.</td></tr>
+          <tr><td>3.3</td><td>Menghitung mean, median, dan modus dari data sampah laut.</td></tr>
+          <tr><td>3.4</td><td>Menghitung jangkauan, kuartil (Q1, Q2, Q3), dan jangkauan interkuartil.</td></tr>
+          <tr><td>3.5</td><td>Menafsirkan ukuran pemusatan dan penyebaran data untuk konteks nyata.</td></tr>
+          <tr><td>4.1</td><td>Menyelesaikan masalah kontekstual sampah laut menggunakan konsep statistika.</td></tr>
+          <tr><td>4.2</td><td>Menyajikan hasil analisis data dalam bentuk laporan/infografis sederhana.</td></tr>
+          <tr><td>4.3</td><td>Mengaitkan hasil analisis data dengan upaya pencapaian SDG 14.</td></tr>
+        </table>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 9: PETA KONSEP -->
+    <section class="page" id="page-9">
+      <div class="card">
+        <span class="eyebrow">🗺️ Bagian 9</span>
+        <h2 class="title">Peta Konsep</h2>
+        <p class="subtitle">Alur konsep yang akan kamu pelajari dalam modul ini:</p>
+        <div class="map-wrap">
+        <svg viewBox="0 0 1000 420" style="width:100%; min-width:760px;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1B7FA3"/></marker>
+          </defs>
+          <rect x="380" y="10" width="240" height="56" rx="16" fill="#06283D"/>
+          <text x="500" y="44" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-size="18" font-weight="700">STATISTIKA</text>
+
+          <line x1="500" y1="66" x2="500" y2="100" stroke="#1B7FA3" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <rect x="340" y="100" width="320" height="50" rx="14" fill="#1B7FA3"/>
+          <text x="500" y="130" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-size="15">Pengumpulan Data Sampah Laut</text>
+
+          <line x1="500" y1="150" x2="500" y2="180" stroke="#1B7FA3" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <rect x="340" y="180" width="320" height="50" rx="14" fill="#47B5C4"/>
+          <text x="500" y="210" text-anchor="middle" fill="#06283D" font-family="Baloo 2" font-size="15">Penyajian Data (Tabel &amp; Diagram)</text>
+
+          <line x1="500" y1="230" x2="500" y2="258" stroke="#1B7FA3" stroke-width="3"/>
+          <line x1="500" y1="258" x2="270" y2="290" stroke="#1B7FA3" stroke-width="3" marker-end="url(#arrow)"/>
+          <line x1="500" y1="258" x2="730" y2="290" stroke="#1B7FA3" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <rect x="120" y="290" width="300" height="60" rx="14" fill="#FFC93C"/>
+          <text x="270" y="315" text-anchor="middle" fill="#5a3d00" font-family="Baloo 2" font-size="14" font-weight="700">Ukuran Pemusatan</text>
+          <text x="270" y="335" text-anchor="middle" fill="#5a3d00" font-size="12">Mean • Median • Modus</text>
+
+          <rect x="580" y="290" width="300" height="60" rx="14" fill="#FF6F59"/>
+          <text x="730" y="315" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-size="14" font-weight="700">Ukuran Penyebaran</text>
+          <text x="730" y="335" text-anchor="middle" fill="#fff" font-size="12">Jangkauan • Kuartil • IQR</text>
+
+          <line x1="270" y1="350" x2="500" y2="385" stroke="#1B7FA3" stroke-width="3" marker-end="url(#arrow)"/>
+          <line x1="730" y1="350" x2="500" y2="385" stroke="#1B7FA3" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <rect x="320" y="385" width="360" height="30" rx="14" fill="#2E8B57"/>
+          <text x="500" y="405" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-size="13" font-weight="700">Interpretasi Data → Aksi Nyata SDG 14 🐢</text>
+        </svg>
+        </div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 10: INTEGRASI SDG 14 -->
+    <section class="page" id="page-10">
+      <div class="card">
+        <span class="eyebrow">🐢 Bagian 10</span>
+        <h2 class="title">Integrasi SDG 14 — Life Below Water</h2>
+        <p><strong>SDG 14</strong> adalah salah satu dari 17 Tujuan Pembangunan Berkelanjutan (Sustainable Development Goals) yang berfokus pada <strong>pelestarian dan pemanfaatan berkelanjutan ekosistem laut, samudra, dan sumber daya kelautan</strong>.</p>
+        <div class="callout coral">
+          <div class="icon">🌊</div>
+          <div><strong>Fakta Penting:</strong> Kepulauan Riau memiliki lebih dari 2.000 pulau dengan garis pantai yang sangat panjang. Sampah laut (marine debris), terutama plastik, menjadi salah satu ancaman serius bagi ekosistem laut, terumbu karang, dan biota laut seperti penyu di wilayah ini.</div>
+        </div>
+        <p>Salah satu target SDG 14 adalah <strong>mengurangi pencemaran laut secara signifikan</strong>, termasuk pencemaran dari sampah plastik. Untuk dapat menangani masalah ini secara tepat, kita memerlukan <strong>data</strong> — berapa banyak sampah yang terkumpul, di mana titik paling parah, dan bagaimana tren dari waktu ke waktu.</p>
+        <p>Di sinilah <strong>statistika</strong> berperan penting: dengan kemampuan mengolah dan menafsirkan data, kita dapat membuat keputusan yang lebih baik dalam upaya pelestarian laut — misalnya menentukan pantai mana yang perlu mendapat perhatian (clean-up) lebih intensif berdasarkan rata-rata dan jangkauan sampah yang ditemukan.</p>
+        <div class="callout green">
+          <div class="icon">🎯</div>
+          <div><strong>Keterkaitan dengan Modul:</strong> Sepanjang modul ini, kamu akan menggunakan data sampah plastik dari beberapa titik pantai di Kepulauan Riau untuk berlatih statistika sekaligus memahami pentingnya data dalam mendukung pencapaian SDG 14.</div>
+        </div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 11: PETUNJUK PENGGUNAAN -->
+    <section class="page" id="page-11">
+      <div class="card">
+        <span class="eyebrow">🧭 Bagian 11</span>
+        <h2 class="title">Petunjuk Penggunaan Modul untuk Siswa</h2>
+        <ol class="styled">
+          <li>Baca setiap bagian modul secara berurutan menggunakan menu di sisi kiri atau tombol <strong>"Lanjut ➡️"</strong> di bagian bawah setiap halaman.</li>
+          <li>Isi <strong>Data Diri Siswa</strong> sebelum memulai Kegiatan Pembelajaran 1, agar nilai akhirmu tercatat dengan namamu.</li>
+          <li>Kerjakan setiap kotak isian, lembar kerja (LKPD), dan kuis secara mandiri atau berdiskusi dengan kelompokmu sesuai instruksi.</li>
+          <li>Beberapa soal akan memberikan <strong>umpan balik otomatis</strong> (benar/salah) setelah kamu menekan tombol "Cek Jawaban".</li>
+          <li>Tekan tombol <strong>"💾 Simpan Jawaban"</strong> agar pekerjaanmu tersimpan di perangkat yang kamu gunakan.</li>
+          <li>Setelah menyelesaikan seluruh kegiatan, buka halaman <strong>"Rapor Nilai Siswa"</strong> untuk melihat rekap nilai akhirmu.</li>
+          <li>Kamu dapat mencetak atau mengunduh hasil belajarmu dari halaman Rapor Nilai sebagai bukti penyelesaian modul.</li>
+        </ol>
+        <div class="callout sand">
+          <div class="icon">🌟</div>
+          <div>Kerjakan dengan jujur dan percaya diri. Modul ini bukan untuk menilai pintar atau tidak, tetapi untuk membantumu memahami statistika sekaligus peduli pada laut kita!</div>
+        </div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 12: SARANA DAN PRASARANA -->
+    <section class="page" id="page-12">
+      <div class="card">
+        <span class="eyebrow">🧰 Bagian 12</span>
+        <h2 class="title">Sarana dan Prasarana Pembelajaran</h2>
+        <div class="grid-2">
+          <div class="callout blue"><div class="icon">💻</div><div><strong>Perangkat</strong><br>Laptop, komputer, atau HP/tablet untuk mengakses modul interaktif ini.</div></div>
+          <div class="callout green"><div class="icon">📶</div><div><strong>Koneksi Internet (opsional)</strong><br>Diperlukan saat membuka modul pertama kali (untuk memuat tampilan), tidak wajib selama mengisi jawaban.</div></div>
+          <div class="callout sand"><div class="icon">✏️</div><div><strong>Alat Tulis</strong><br>Buku catatan, pensil/pulpen, dan kalkulator sederhana (atau kalkulator HP) untuk membantu perhitungan.</div></div>
+          <div class="callout coral"><div class="icon">📄</div><div><strong>Lembar Kerja Pendukung</strong><br>Lembar kerja cetak (opsional) sebagai cadangan jika ingin mengerjakan secara manual.</div></div>
+        </div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 13: GLOSARIUM -->
+    <section class="page" id="page-13">
+      <div class="card">
+        <span class="eyebrow">📔 Bagian 13</span>
+        <h2 class="title">Glosarium Awal Istilah Penting</h2>
+        <div class="gloss-item"><span class="gloss-term">Data</span> — kumpulan fakta atau informasi (angka, kata, gambar) yang dikumpulkan untuk suatu tujuan tertentu.</div>
+        <div class="gloss-item"><span class="gloss-term">Statistika</span> — ilmu yang mempelajari cara mengumpulkan, menyajikan, mengolah, dan menafsirkan data.</div>
+        <div class="gloss-item"><span class="gloss-term">Mean (Rata-rata)</span> — hasil bagi jumlah seluruh data dengan banyaknya data.</div>
+        <div class="gloss-item"><span class="gloss-term">Median</span> — nilai tengah dari data yang telah diurutkan.</div>
+        <div class="gloss-item"><span class="gloss-term">Modus</span> — nilai/data yang paling sering muncul.</div>
+        <div class="gloss-item"><span class="gloss-term">Jangkauan (Range)</span> — selisih antara nilai terbesar dan nilai terkecil dalam suatu data.</div>
+        <div class="gloss-item"><span class="gloss-term">Kuartil</span> — nilai yang membagi data terurut menjadi empat bagian sama besar (Q1, Q2, Q3).</div>
+        <div class="gloss-item"><span class="gloss-term">Jangkauan Interkuartil (IQR)</span> — selisih antara kuartil atas (Q3) dan kuartil bawah (Q1).</div>
+        <div class="gloss-item"><span class="gloss-term">Sampah Laut (Marine Debris)</span> — segala jenis material/sampah, terutama plastik, yang mencemari laut dan pesisir.</div>
+        <div class="gloss-item"><span class="gloss-term">SDGs</span> — Sustainable Development Goals, 17 tujuan pembangunan berkelanjutan yang disepakati secara global, termasuk SDG 14 tentang ekosistem laut.</div>
+        <div class="gloss-item"><span class="gloss-term">Literasi Numerasi</span> — kemampuan berpikir menggunakan konsep, prosedur, fakta, dan alat matematika untuk menyelesaikan masalah dalam kehidupan sehari-hari.</div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut, Mulai Belajar! ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 14: DATA DIRI SISWA -->
+    <section class="page" id="page-14">
+      <div class="card">
+        <span class="eyebrow">📝 Sebelum Mulai</span>
+        <h2 class="title">Data Diri Siswa</h2>
+        <p class="subtitle">Isi data dirimu agar nilai akhir dapat tercatat dengan baik. Data ini hanya disimpan di perangkatmu sendiri.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label">Nama Lengkap</label>
+            <input type="text" id="studentName" placeholder="Contoh: Putri Ayu Lestari" oninput="autoSave()">
+          </div>
+          <div class="field">
+            <label class="field-label">Kelas</label>
+            <input type="text" id="studentClass" placeholder="Contoh: VIII A" oninput="autoSave()">
+          </div>
+          <div class="field">
+            <label class="field-label">Asal Sekolah</label>
+            <input type="text" id="studentSchool" placeholder="Contoh: SMP Negeri 1 Tanjungpinang" oninput="autoSave()">
+          </div>
+          <div class="field">
+            <label class="field-label">Nama Kelompok (jika ada)</label>
+            <input type="text" id="studentGroup" placeholder="Contoh: Kelompok Penyu" oninput="autoSave()">
+          </div>
+        </div>
+        <div class="callout blue">
+          <div class="icon">🔒</div>
+          <div>Jawabanmu akan tersimpan secara otomatis di peramban (browser) yang kamu gunakan saat ini. Gunakan tombol <strong>💾 Simpan Jawaban</strong> di setiap halaman untuk memastikan data tersimpan, terutama sebelum menutup modul.</div>
+        </div>
+        <div id="saveMsg14" class="feedback correct" style="margin-bottom:10px;"></div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-sand" onclick="manualSave('saveMsg14')">💾 Simpan Jawaban</button>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ke Kegiatan 1 ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 15: KEGIATAN 1 - FASE 1 ORIENTASI -->
+    <section class="page" id="page-15">
+      <div class="card">
+        <div class="phase-head">
+          <div class="phase-num">1</div>
+          <div class="phase-titles"><span class="phase-kicker">Kegiatan Pembelajaran 1 • Sintaks PBL</span><h2>Fase 1: Orientasi Peserta Didik pada Masalah</h2></div>
+        </div>
+        <div class="callout coral">
+          <div class="icon">📰</div>
+          <div>
+            <strong>Cerita Pembuka — Akhir Pekan di Pantai Trikora</strong><br>
+            Minggu pagi, sekelompok siswa SMP dari Kepulauan Riau mengikuti kegiatan <em>beach clean-up</em> (bersih pantai) bersama komunitas peduli laut. Mereka terkejut menemukan begitu banyak sampah plastik tersangkut di antara karang dan pasir — botol minuman, kantong plastik, hingga jaring nelayan bekas. Salah satu peserta penyu yang baru menetas bahkan ditemukan terjerat tali plastik di dekat lokasi.
+            Ketua komunitas berkata, <em>"Kita tidak bisa hanya membersihkan, kita juga perlu MENCATAT dan MENGHITUNG seberapa parah masalah ini di setiap pantai, agar bantuan dan aksi bisa tepat sasaran."</em>
+          </div>
+        </div>
+        <p>Untuk menjawab tantangan itu, tim mengumpulkan data berat sampah plastik (kg) dari <strong>10 titik pantai berbeda</strong> di sekitar Tanjungpinang dan Bintan setelah kegiatan bersih pantai. Data inilah yang akan kita pelajari sepanjang modul ini.</p>
+        <div class="callout blue">
+          <div class="icon">🤔</div>
+          <div><strong>Pertanyaan Pemantik:</strong> Bagaimana kita bisa menggunakan data berat sampah dari 10 pantai tersebut untuk menentukan pantai mana yang paling membutuhkan penanganan, dan untuk memahami pola sampah laut di Kepulauan Riau secara keseluruhan?</div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">1. Apa yang kamu ketahui atau pernah dengar tentang masalah sampah laut di Kepulauan Riau?</label>
+          <textarea id="k1q1" oninput="autoSave()" placeholder="Tuliskan pengetahuan awalmu di sini..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">2. Menurutmu, mengapa penting menghitung dan menganalisis data jumlah sampah laut (bukan hanya membersihkannya)?</label>
+          <textarea id="k1q2" oninput="autoSave()" placeholder="Tuliskan pendapatmu di sini..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">3. Tuliskan satu rumusan masalah (pertanyaan) yang muncul di pikiranmu setelah membaca cerita di atas.</label>
+          <textarea id="k1q3" oninput="autoSave()" placeholder="Contoh: Pantai manakah yang memiliki sampah plastik paling berat?"></textarea>
+        </div>
+        <div id="saveMsg15" class="feedback correct"></div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-sand" onclick="manualSave('saveMsg15')">💾 Simpan Jawaban</button>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 16: KEGIATAN 2 - FASE 2 MENGORGANISASIKAN -->
+    <section class="page" id="page-16">
+      <div class="card">
+        <div class="phase-head">
+          <div class="phase-num">2</div>
+          <div class="phase-titles"><span class="phase-kicker">Kegiatan Pembelajaran 2 • Sintaks PBL</span><h2>Fase 2: Mengorganisasikan Peserta Didik untuk Belajar</h2></div>
+        </div>
+        <p>Sebelum mulai menyelidiki, mari kita susun rencana kerja terlebih dahulu. Diskusikan bersama kelompokmu (atau pikirkan secara mandiri) untuk mengisi tabel perencanaan berikut.</p>
+
+        <div class="field">
+          <label class="field-label">1. Apa yang sudah DIKETAHUI dari masalah sampah laut di atas?</label>
+          <textarea id="k2q1" oninput="autoSave()" placeholder="Contoh: Ada data berat sampah dari 10 titik pantai..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">2. Apa yang perlu DITENTUKAN/DICARI untuk menjawab rumusan masalah?</label>
+          <textarea id="k2q2" oninput="autoSave()" placeholder="Contoh: Rata-rata, median, modus, pantai dengan sampah terbanyak..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">3. Susun rencana langkah penyelidikanmu (boleh berupa daftar langkah)</label>
+          <textarea id="k2q3" oninput="autoSave()" placeholder="Contoh: 1) Mengurutkan data, 2) Menghitung mean, 3) Menentukan median..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">4. Jika bekerja berkelompok, bagaimana pembagian tugas dalam kelompokmu?</label>
+          <textarea id="k2q4" oninput="autoSave()" placeholder="Contoh: Si A menghitung mean, Si B membuat diagram, dst."></textarea>
+        </div>
+
+        <div class="callout green">
+          <div class="icon">🧭</div>
+          <div>Tidak ada jawaban yang salah pada bagian ini — tujuannya adalah melatihmu merencanakan sebelum bertindak, seperti seorang peneliti sungguhan!</div>
+        </div>
+        <div id="saveMsg16" class="feedback correct"></div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-sand" onclick="manualSave('saveMsg16')">💾 Simpan Jawaban</button>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 17: KEGIATAN 3 - FASE 3 PENYELIDIKAN (LKPD SCORED) -->
+    <section class="page" id="page-17">
+      <div class="card">
+        <div class="phase-head">
+          <div class="phase-num">3</div>
+          <div class="phase-titles"><span class="phase-kicker">Kegiatan Pembelajaran 3 • Sintaks PBL</span><h2>Fase 3: Membimbing Penyelidikan Individu dan Kelompok</h2></div>
+        </div>
+        <span class="eyebrow" style="background:#FFE7E3; color:#c43f2e;">⭐ Bagian ini dinilai — Skor maksimal 50 poin</span>
+        <p>Berikut data <strong>berat sampah plastik (kg)</strong> yang terkumpul dari kegiatan bersih pantai di <strong>10 titik pantai Kepulauan Riau</strong>:</p>
+        <table class="data-table">
+          <tr><th>No</th><th>Lokasi Pantai</th><th>Berat Sampah Plastik (kg)</th></tr>
+          <tr><td>1</td><td>Pantai Trikora</td><td>14</td></tr>
+          <tr><td>2</td><td>Pantai Lagoi</td><td>22</td></tr>
+          <tr><td>3</td><td>Pantai Sakera</td><td>10</td></tr>
+          <tr><td>4</td><td>Pantai Impian</td><td>8</td></tr>
+          <tr><td>5</td><td>Pantai Tanjung Siambang</td><td>18</td></tr>
+          <tr><td>6</td><td>Pantai Dompak</td><td>10</td></tr>
+          <tr><td>7</td><td>Pantai Senggarang</td><td>16</td></tr>
+          <tr><td>8</td><td>Pantai Tanjung Unggat</td><td>12</td></tr>
+          <tr><td>9</td><td>Pantai Tanjung Geliga</td><td>20</td></tr>
+          <tr><td>10</td><td>Pantai Berakit</td><td>15</td></tr>
+        </table>
+
+        <div class="field">
+          <label class="field-label">Langkah 1 — Urutkan data berat sampah dari yang terkecil ke terbesar</label>
+          <textarea id="k3sort" oninput="autoSave()" placeholder="Contoh: 8, 10, 10, 12, 14, ..."></textarea>
+          <span class="hint">💡 Tips: Mengurutkan data akan sangat membantu langkah-langkah selanjutnya.</span>
+        </div>
+
+        <div class="callout blue"><div class="icon">🧮</div><div>Gunakan data yang sudah diurutkan untuk menjawab soal-soal berikut. Setiap soal bernilai <strong>10 poin</strong>.</div></div>
+
+        <div class="field">
+          <label class="field-label">Soal 1 — Berapa total keseluruhan berat sampah plastik dari 10 pantai tersebut? (kg)</label>
+          <input type="number" step="any" id="k3a1" oninput="autoSave()">
+          <button class="btn btn-ghost small" style="margin-top:8px;" onclick="checkNum('k3a1',145,0.5,'fb3a1')">✅ Cek Jawaban</button>
+          <div class="feedback" id="fb3a1"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Soal 2 — Berapa rata-rata (mean) berat sampah plastik per titik pantai? (kg)</label>
+          <input type="number" step="any" id="k3a2" oninput="autoSave()">
+          <button class="btn btn-ghost small" style="margin-top:8px;" onclick="checkNum('k3a2',14.5,0.2,'fb3a2')">✅ Cek Jawaban</button>
+          <div class="feedback" id="fb3a2"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Soal 3 — Berapa median (nilai tengah) dari data tersebut? (kg)</label>
+          <input type="number" step="any" id="k3a3" oninput="autoSave()">
+          <button class="btn btn-ghost small" style="margin-top:8px;" onclick="checkNum('k3a3',14.5,0.2,'fb3a3')">✅ Cek Jawaban</button>
+          <div class="feedback" id="fb3a3"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Soal 4 — Berapa modus (nilai yang paling sering muncul) dari data tersebut? (kg)</label>
+          <input type="number" step="any" id="k3a4" oninput="autoSave()">
+          <button class="btn btn-ghost small" style="margin-top:8px;" onclick="checkNum('k3a4',10,0.2,'fb3a4')">✅ Cek Jawaban</button>
+          <div class="feedback" id="fb3a4"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Soal 5 — Berapa jangkauan (range) dari data tersebut? (kg)</label>
+          <input type="number" step="any" id="k3a5" oninput="autoSave()">
+          <button class="btn btn-ghost small" style="margin-top:8px;" onclick="checkNum('k3a5',14,0.2,'fb3a5')">✅ Cek Jawaban</button>
+          <div class="feedback" id="fb3a5"></div>
+        </div>
+
+        <div class="callout sand">
+          <div class="icon">🚀</div>
+          <div><strong>Tantangan Lanjutan (Kuartil) — tidak memengaruhi skor, untuk memperdalam pemahamanmu.</strong><br>
+          Ingat caranya: bagi data terurut menjadi dua bagian (tanpa nilai median jika data ganjil), lalu cari median dari masing-masing bagian untuk mendapatkan Q1 dan Q3.</div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label class="field-label">Q1 (Kuartil bawah)</label><input type="number" step="any" id="k3q1" oninput="autoSave()"></div>
+          <div class="field"><label class="field-label">Q3 (Kuartil atas)</label><input type="number" step="any" id="k3q3" oninput="autoSave()"></div>
+          <div class="field"><label class="field-label">Jangkauan Interkuartil (IQR)</label><input type="number" step="any" id="k3iqr" oninput="autoSave()"></div>
+        </div>
+        <button class="btn btn-ghost small" onclick="toggleKey('keyK3')">🔑 Lihat Kunci Jawaban Kuartil</button>
+        <div id="keyK3" style="display:none; margin-top:10px;" class="callout green">
+          <div class="icon">✅</div><div>Data terurut: 8, 10, 10, 12, 14 | 15, 16, 18, 20, 22.<br>Q1 = median kelompok bawah = <strong>10</strong>. Q3 = median kelompok atas = <strong>18</strong>. IQR = Q3 − Q1 = <strong>8</strong>.</div>
+        </div>
+
+        <div id="saveMsg17" class="feedback correct" style="margin-top:14px;"></div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-sand" onclick="manualSave('saveMsg17')">💾 Simpan Jawaban</button>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 18: KEGIATAN 4 - FASE 4 MENGEMBANGKAN & MENYAJIKAN HASIL KARYA -->
+    <section class="page" id="page-18">
+      <div class="card">
+        <div class="phase-head">
+          <div class="phase-num">4</div>
+          <div class="phase-titles"><span class="phase-kicker">Kegiatan Pembelajaran 4 • Sintaks PBL</span><h2>Fase 4: Mengembangkan dan Menyajikan Hasil Karya</h2></div>
+        </div>
+        <p>Saatnya menuangkan hasil analisismu menjadi sebuah <strong>karya komunikatif</strong> (infografis/poster/laporan singkat) yang bisa dipresentasikan kepada teman sekelas atau bahkan komunitas peduli laut.</p>
+
+        <div class="field">
+          <label class="field-label">1. Tentukan judul infografis/poster hasil analisismu</label>
+          <input type="text" id="k4title" oninput="autoSave()" placeholder="Contoh: Potret Sampah Plastik di 10 Pantai Kepulauan Riau">
+        </div>
+
+        <div class="field">
+          <label class="field-label">2. Pilih jenis diagram yang paling cocok untuk menyajikan data berat sampah dari 10 pantai, lalu jelaskan alasanmu</label>
+          <select id="k4chart" oninput="autoSave()" onchange="autoSave()">
+            <option value="">-- Pilih jenis diagram --</option>
+            <option value="batang">Diagram Batang</option>
+            <option value="garis">Diagram Garis</option>
+            <option value="lingkaran">Diagram Lingkaran</option>
+          </select>
+          <textarea style="margin-top:10px;" id="k4chartReason" oninput="autoSave()" placeholder="Alasan pemilihan diagram..."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label">3. Tuliskan kesimpulan utama dari hasil analisis data (sebutkan pantai dengan sampah terbanyak/tersedikit, serta nilai mean/median/modus yang sudah kamu hitung)</label>
+          <textarea id="k4conclusion" oninput="autoSave()" placeholder="Tuliskan kesimpulanmu di sini..."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label">4. Tuliskan satu rekomendasi aksi nyata untuk mendukung SDG 14 berdasarkan hasil analisis datamu (misalnya kepada sekolah, pemerintah daerah, atau komunitas)</label>
+          <textarea id="k4action" oninput="autoSave()" placeholder="Contoh: Pantai Lagoi perlu mendapat program bersih pantai rutin karena..."></textarea>
+        </div>
+
+        <div class="callout green">
+          <div class="icon">🖼️</div>
+          <div>Jika memungkinkan, gambarlah infografismu di selembar kertas atau aplikasi desain, lalu presentasikan ke kelompok lain atau gurumu. Bagian isian di atas adalah rancangan/konsep dari karyamu.</div>
+        </div>
+
+        <div id="saveMsg18" class="feedback correct"></div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-sand" onclick="manualSave('saveMsg18')">💾 Simpan Jawaban</button>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 19: KEGIATAN 5a - FASE 5 REFLEKSI -->
+    <section class="page" id="page-19">
+      <div class="card">
+        <div class="phase-head">
+          <div class="phase-num">5a</div>
+          <div class="phase-titles"><span class="phase-kicker">Kegiatan Pembelajaran 5 • Sintaks PBL</span><h2>Fase 5: Menganalisis dan Mengevaluasi Proses Pemecahan Masalah</h2></div>
+        </div>
+        <p class="subtitle">Bagian A — Refleksi Diri</p>
+
+        <div class="field">
+          <label class="field-label">1. Bagian mana dari proses penyelidikan data sampah laut yang menurutmu paling menantang? Mengapa?</label>
+          <textarea id="k5q1" oninput="autoSave()"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">2. Apa hal baru yang kamu pelajari tentang statistika setelah mengerjakan modul ini?</label>
+          <textarea id="k5q2" oninput="autoSave()"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">3. Bagaimana proses pemecahan masalahmu, dari merumuskan masalah hingga menyajikan hasil karya — apakah rencana awalmu di Kegiatan 2 sudah sesuai dengan yang kamu lakukan? Jelaskan.</label>
+          <textarea id="k5q3" oninput="autoSave()"></textarea>
+        </div>
+
+        <p class="subtitle" style="margin-top:24px;">Checklist Evaluasi Diri</p>
+        <div class="field">
+          <label class="quiz-opt"><input type="checkbox" id="ck1" onchange="autoSave()"> Saya dapat menjelaskan pengertian mean, median, dan modus.</label>
+          <label class="quiz-opt"><input type="checkbox" id="ck2" onchange="autoSave()"> Saya dapat menghitung jangkauan dan kuartil suatu data.</label>
+          <label class="quiz-opt"><input type="checkbox" id="ck3" onchange="autoSave()"> Saya dapat menafsirkan hasil analisis data untuk mengambil keputusan.</label>
+          <label class="quiz-opt"><input type="checkbox" id="ck4" onchange="autoSave()"> Saya memahami keterkaitan antara data sampah laut dan SDG 14.</label>
+          <label class="quiz-opt"><input type="checkbox" id="ck5" onchange="autoSave()"> Saya merasa lebih peduli terhadap kelestarian ekosistem laut setelah mengerjakan modul ini.</label>
+        </div>
+
+        <div id="saveMsg19" class="feedback correct"></div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-sand" onclick="manualSave('saveMsg19')">💾 Simpan Jawaban</button>
+          <button class="btn btn-primary" onclick="nextPage()">Lanjut ke Kuis ➡️</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 20: KEGIATAN 5b - KUIS EVALUASI (SCORED) -->
+    <section class="page" id="page-20">
+      <div class="card">
+        <div class="phase-head">
+          <div class="phase-num">5b</div>
+          <div class="phase-titles"><span class="phase-kicker">Kegiatan Pembelajaran 5 • Sintaks PBL</span><h2>Kuis Evaluasi Pemahaman</h2></div>
+        </div>
+        <span class="eyebrow" style="background:#FFE7E3; color:#c43f2e;">⭐ Bagian ini dinilai — Skor maksimal 50 poin (5 poin/soal)</span>
+        <p>Jawab 10 soal pilihan ganda berikut untuk mengukur pemahamanmu terhadap materi statistika.</p>
+
+        <div class="quiz-q"><div class="q-title">1. Data berikut menunjukkan banyak sampah plastik (kg) di 5 pantai: 5, 7, 7, 9, 12. Modus dari data tersebut adalah...</div>
+          <label class="quiz-opt"><input type="radio" name="q1" value="a" onchange="autoSave()"> 5</label>
+          <label class="quiz-opt"><input type="radio" name="q1" value="b" onchange="autoSave()"> 7</label>
+          <label class="quiz-opt"><input type="radio" name="q1" value="c" onchange="autoSave()"> 9</label>
+          <label class="quiz-opt"><input type="radio" name="q1" value="d" onchange="autoSave()"> 12</label>
+        </div>
+
+        <div class="quiz-q"><div class="q-title">2. Median dari data: 4, 6, 6, 8, 10, 12 adalah...</div>
+          <label class="quiz-opt"><input type="radio" name="q2" value="a" onchange="autoSave()"> 6</label>
+          <label class="quiz-opt"><input type="radio" name="q2" value="b" onchange="autoSave()"> 7</label>
+          <label class="quiz-opt"><input type="radio" name="q2" value="c" onchange="autoSave()"> 8</label>
+          <label class="quiz-opt"><input type="radio" name="q2" value="d" onchange="autoSave()"> 9</label>
+        </div>
+
+        <div class="quiz-q"><div class="q-title">3. Rata-rata (mean) dari data 10, 12, 14, 16, 18 adalah...</div>
+          <label class="quiz-opt"><input type="radio" name="q3" value="a" onchange="autoSave()"> 12</label>
+          <label class="quiz-opt"><input type="radio" name="q3" value="b" onchange="autoSave()"> 14</label>
+          <label class="quiz-opt"><input type="radio" name="q3" value="c" onchange="autoSave()"> 16</label>
+          <label class="quiz-opt"><input type="radio" name="q3" value="d" onchange="autoSave()"> 18</label>
+        </div>
+
+        <div class="quiz-q"><div class="q-title">4. Jangkauan (range) dari data sampah plastik 10 pantai Kepri: 8, 10, 10, 12, 14, 15, 16, 18, 20, 22 adalah...</div>
+          <label class="quiz-opt"><input type="radio" name="q4" value="a" onchange="autoSave()"> 10</label>
+          <label class="quiz-opt"><input type="radio" name="q4" value="b" onchange="autoSave()"> 12</label>
+          <label class="quiz-opt"><input type="radio" name="q4" value="c" onchange="autoSave()"> 14</label>
+          <label class="quiz-opt"><input type="radio" name="q4" value="d" onchange="autoSave()"> 16</label>
+        </div>
+
+        <div class="quiz-q"><div class="q-title">5. Kuartil bawah (Q1) digunakan untuk menunjukkan...</div>
+          <label class="quiz-opt"><input type="radio" name="q5" value="a" onchange="autoSave()"> Nilai tengah seluruh data</label>
+          <label class="quiz-opt"><input type="radio" name="q5" value="b" onchange="autoSave()"> Batas 25% data terkecil</label>
+          <label class="quiz-opt"><input type="radio" name="q5" value="c" onchange="autoSave()"> Nilai terbesar dalam data</label>
+          <label class="quiz-opt"><input type="radio" name="q5" value="d" onchange="autoSave()"> Rata-rata seluruh data</label>
+        </div>
+
+        <div class="quiz-q"><div class="q-title">6. Apa tujuan utama menyajikan data dalam bentuk diagram batang?</div>
+          <label class="quiz-opt"><input type="radio" name="q6" value="a" onchange="autoSave()"> Memperindah laporan saja</label>
+          <label class="quiz-opt"><input type="radio" name="q6" value="b" onchange="autoSave()"> Mempermudah membaca dan membandingkan data</label>
+          <label class="quiz-opt"><input type="radio" name="q6" value="c" onchange="autoSave()"> Mengubah nilai data asli</label>
+          <label class="quiz-opt"><input type="radio" name="q6" value="d" onchange="autoSave()"> Mengurangi jumlah data</label>
+        </div>
+
+        <div class="quiz-q"><div class="q-title">7. Dalam konteks SDG 14 (Ekosistem Laut), data statistika sampah laut dapat digunakan untuk...</div>
+          <label class="quiz-opt"><input type="radio" name="q7" value="a" onchange="autoSave()"> Menghias media sosial saja</label>
+          <label class="quiz-opt"><input type="radio" name="q7" value="b" onchange="autoSave()"> Menentukan prioritas wilayah penanganan sampah</label>
+          <label class="quiz-opt"><input type="radio" name="q7" value="c" onchange="autoSave()"> Mengganti tugas sekolah</label>
+          <label class="quiz-opt"><input type="radio" name="q7" value="d" onchange="autoSave()"> Tidak memiliki manfaat apa pun</label>
+        </div>
+
+        <div class="quiz-q"><div class="q-title">8. Jika sebuah data memiliki nilai ekstrem (outlier) yang sangat besar, ukuran pemusatan yang lebih tepat digunakan adalah...</div>
+          <label class="quiz-opt"><input type="radio" name="q8" value="a" onchange="autoSave()"> Mean</label>
+          <label class="quiz-opt"><input type="radio" name="q8" value="b" onchange="autoSave()"> Median</label>
+          <label class="quiz-opt"><input type="radio" name="q8" value="c" onchange="autoSave()"> Modus</label>
+          <label class="quiz-opt"><input type="radio" name="q8" value="d" onchange="autoSave()"> Jangkauan</label>
+        </div>
+
+        <div class="quiz-q"><div class="q-title">9. Selisih antara kuartil atas (Q3) dan kuartil bawah (Q1) disebut...</div>
+          <label class="quiz-opt"><input type="radio" name="q9" value="a" onchange="autoSave()"> Range</label>
+          <label class="quiz-opt"><input type="radio" name="q9" value="b" onchange="autoSave()"> Jangkauan interkuartil</label>
+          <label class="quiz-opt"><input type="radio" name="q9" value="c" onchange="autoSave()"> Modus</label>
+          <label class="quiz-opt"><input type="radio" name="q9" value="d" onchange="autoSave()"> Simpangan rata-rata</label>
+        </div>
+
+        <div class="quiz-q"><div class="q-title">10. Salah satu manfaat literasi numerasi dalam isu lingkungan seperti sampah laut adalah...</div>
+          <label class="quiz-opt"><input type="radio" name="q10" value="a" onchange="autoSave()"> Dapat membaca dan menafsirkan data untuk mengambil keputusan</label>
+          <label class="quiz-opt"><input type="radio" name="q10" value="b" onchange="autoSave()"> Dapat menghafal rumus tanpa memahami maknanya</label>
+          <label class="quiz-opt"><input type="radio" name="q10" value="c" onchange="autoSave()"> Hanya berguna untuk ujian sekolah</label>
+          <label class="quiz-opt"><input type="radio" name="q10" value="d" onchange="autoSave()"> Tidak berkaitan dengan kehidupan nyata</label>
+        </div>
+
+        <div id="saveMsg20" class="feedback correct"></div>
+        <div class="nav-buttons">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-sand" onclick="manualSave('saveMsg20')">💾 Simpan Jawaban</button>
+          <button class="btn btn-coral" onclick="goToPage(21)">Lihat Rapor Nilai 🏆</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 21: HASIL AKHIR / RAPOR NILAI -->
+    <section class="page" id="page-21">
+      <div class="card">
+        <span class="eyebrow">🏆 Penutup</span>
+        <h2 class="title">Rapor Nilai Siswa</h2>
+        <p class="subtitle">Berikut rekap hasil belajarmu pada modul "Selamatkan Laut Kepri dengan Data".</p>
+        <table class="identity-table">
+          <tr><td class="label">Nama Siswa</td><td id="rNama">-</td></tr>
+          <tr><td class="label">Kelas</td><td id="rKelas">-</td></tr>
+          <tr><td class="label">Asal Sekolah</td><td id="rSekolah">-</td></tr>
+          <tr><td class="label">Kelompok</td><td id="rKelompok">-</td></tr>
+          <tr><td class="label">Tanggal Pengisian</td><td id="rTanggal">-</td></tr>
+        </table>
+      </div>
+
+      <div class="score-hero">
+        <div style="font-size:14px; opacity:.85; font-weight:700; letter-spacing:1px; text-transform:uppercase;">Nilai Akhir</div>
+        <div class="big-score" id="scoreTotal">0</div>
+        <div style="opacity:.85;">dari 100</div>
+        <div class="predicate" id="predicateText">-</div>
+      </div>
+
+      <div class="card">
+        <h2 class="title" style="font-size:20px;">Rincian Perolehan Nilai</h2>
+        <div class="breakdown-row">
+          <span class="name">📊 Skor LKPD Statistika (Kegiatan 3)</span>
+          <span class="val" id="scoreLKPD">0 / 50</span>
+        </div>
+        <div class="progress-track"><div class="fill" id="fillLKPD" style="background:linear-gradient(90deg,var(--ocean),var(--turquoise)); width:0%;"></div></div>
+        <div style="height:14px;"></div>
+        <div class="breakdown-row">
+          <span class="name">📝 Skor Kuis Evaluasi Pemahaman (Kegiatan 5b)</span>
+          <span class="val" id="scoreKuis">0 / 50</span>
+        </div>
+        <div class="progress-track"><div class="fill" id="fillKuis" style="background:linear-gradient(90deg,var(--coral),var(--sun)); width:0%;"></div></div>
+        <div style="height:14px;"></div>
+        <div class="breakdown-row">
+          <span class="name">✅ Tingkat Keterlibatan / Partisipasi (Kegiatan 1, 2, 4, 5a)</span>
+          <span class="val" id="scorePartisipasi">0%</span>
+        </div>
+        <div class="progress-track"><div class="fill" id="fillPartisipasi" style="background:linear-gradient(90deg,var(--seagrass),#5fcf8a); width:0%;"></div></div>
+
+        <div class="callout blue" style="margin-top:22px;">
+          <div class="icon">📐</div>
+          <div><strong>Keterangan Predikat:</strong> 90–100 Sangat Baik 🌟 | 75–89 Baik 👍 | 60–74 Cukup 🙂 | &lt;60 Perlu Bimbingan 💪</div>
+        </div>
+
+        <div class="callout sand" id="recapMessage" style="margin-top:14px;">
+          <div class="icon">🐢</div>
+          <div id="recapMessageText">Lengkapi seluruh kegiatan pembelajaran untuk melihat rekap nilai akhirmu secara lengkap.</div>
+        </div>
+
+        <div class="nav-buttons" style="flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="prevPage()">⬅️ Sebelumnya</button>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" onclick="updateRapor()">🔄 Perbarui Nilai</button>
+          <button class="btn btn-sand" onclick="downloadResult()">⬇️ Unduh Hasil (.txt)</button>
+          <button class="btn btn-green" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        </div>
+        <div class="callout coral no-print" style="margin-top:18px;">
+          <div class="icon">⚠️</div>
+          <div>Tombol di bawah ini akan <strong>menghapus seluruh jawabanmu</strong> di perangkat ini. Gunakan hanya jika ingin mengulang modul dari awal.
+            <div style="margin-top:10px;"><button class="btn btn-coral small" onclick="resetAll()">🗑️ Hapus &amp; Ulangi Modul</button></div>
+          </div>
+        </div>
+      </div>
+      <footer class="modulfooter no-print">🌊 Modul Pembelajaran Matematika Berbasis PBL Terintegrasi SDGs — Materi Statistika, Konteks Sampah Laut Kepulauan Riau 🐢</footer>
+    </section>
+
+  </main>
+</div>
+<script>
+const TOTAL_PAGES = 22;
+let currentPage = 0;
+const STORAGE_KEY = 'modul_sdgs_kepri_v1';
+
+const TEXT_FIELD_IDS = [
+  'studentName','studentClass','studentSchool','studentGroup',
+  'k1q1','k1q2','k1q3',
+  'k2q1','k2q2','k2q3','k2q4',
+  'k3sort','k3a1','k3a2','k3a3','k3a4','k3a5','k3q1','k3q3','k3iqr',
+  'k4title','k4chart','k4chartReason','k4conclusion','k4action',
+  'k5q1','k5q2','k5q3'
+];
+const CHECKBOX_IDS = ['ck1','ck2','ck3','ck4','ck5'];
+const RADIO_NAMES = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10'];
+const PARTICIPATION_TEXT_IDS = ['k1q1','k1q2','k1q3','k2q1','k2q2','k2q3','k2q4','k4title','k4chartReason','k4conclusion','k4action','k5q1','k5q2','k5q3'];
+
+const QUIZ_KEY = {q1:'b',q2:'b',q3:'b',q4:'c',q5:'b',q6:'b',q7:'b',q8:'b',q9:'b',q10:'a'};
+
+function safeParse(json, fallback){ try{ return JSON.parse(json); }catch(e){ return fallback; } }
+
+function collectAnswers(){
+  const data = {};
+  TEXT_FIELD_IDS.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) data[id] = el.value;
+  });
+  CHECKBOX_IDS.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) data[id] = el.checked;
+  });
+  RADIO_NAMES.forEach(name=>{
+    const checked = document.querySelector('input[name="'+name+'"]:checked');
+    data[name] = checked ? checked.value : '';
+  });
+  data._currentPage = currentPage;
+  return data;
+}
+
+function applyAnswers(data){
+  if(!data) return;
+  TEXT_FIELD_IDS.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el && data[id] !== undefined) el.value = data[id];
+  });
+  CHECKBOX_IDS.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el && data[id] !== undefined) el.checked = data[id];
+  });
+  RADIO_NAMES.forEach(name=>{
+    if(data[name]){
+      const opt = document.querySelector('input[name="'+name+'"][value="'+data[name]+'"]');
+      if(opt) opt.checked = true;
+    }
+  });
+}
+
+function autoSave(){
+  try{
+    const data = collectAnswers();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){ console.warn('Gagal menyimpan otomatis', e); }
+}
+
+function manualSave(feedbackId){
+  autoSave();
+  const fb = document.getElementById(feedbackId);
+  if(fb){
+    fb.textContent = '✅ Jawaban tersimpan di perangkat ini!';
+    fb.classList.add('show','correct');
+    setTimeout(()=>{ fb.classList.remove('show'); }, 2500);
+  }
+}
+
+function loadSaved(){
+  let raw = null;
+  try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){ raw = null; }
+  if(!raw) return;
+  const data = safeParse(raw, null);
+  if(!data) return;
+  applyAnswers(data);
+  if(typeof data._currentPage === 'number' && data._currentPage >=0 && data._currentPage < TOTAL_PAGES){
+    currentPage = data._currentPage;
+  }
+}
+
+function goToPage(n){
+  if(n<0 || n>=TOTAL_PAGES) return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById('page-'+n);
+  if(target) target.classList.add('active');
+  currentPage = n;
+
+  document.querySelectorAll('.nav-item').forEach(item=>{
+    const p = parseInt(item.getAttribute('data-page'));
+    item.classList.remove('active','done');
+    if(p === n) item.classList.add('active');
+    else if(p < n) item.classList.add('done');
+  });
+
+  const pct = Math.round((n/(TOTAL_PAGES-1))*100);
+  document.getElementById('tideFill').style.width = pct+'%';
+  document.getElementById('sideProgressFill').style.width = pct+'%';
+
+  document.getElementById('mainArea').scrollTo({top:0, behavior:'smooth'});
+  if(window.innerWidth <= 880){ document.getElementById('sidebar').classList.remove('open'); }
+
+  autoSave();
+  if(n === 21) updateRapor();
+}
+function nextPage(){ if(currentPage < TOTAL_PAGES-1) goToPage(currentPage+1); }
+function prevPage(){ if(currentPage > 0) goToPage(currentPage-1); }
+
+function checkNum(id, correct, tol, fbId){
+  const el = document.getElementById(id);
+  const fb = document.getElementById(fbId);
+  if(!el || !fb) return;
+  const val = parseFloat(el.value);
+  fb.classList.remove('correct','wrong');
+  if(isNaN(val)){
+    fb.textContent = '✏️ Isi dulu jawabanmu, lalu cek kembali.';
+    fb.classList.add('show','wrong');
+    return;
+  }
+  if(Math.abs(val-correct) <= tol){
+    fb.textContent = '✅ Benar! Kerja bagus.';
+    fb.classList.add('show','correct');
+  }else{
+    fb.textContent = '❌ Belum tepat, coba hitung kembali ya.';
+    fb.classList.add('show','wrong');
+  }
+  autoSave();
+}
+
+function toggleKey(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'flex' : 'none';
+}
+
+function computeScore(){
+  let raw = null;
+  try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){ raw = null; }
+  const data = safeParse(raw, collectAnswers()) || collectAnswers();
+
+  // LKPD scoring (Kegiatan 3) - 5 questions x 10 pts
+  const lkpdAnswers = [
+    {id:'k3a1', correct:145, tol:0.5},
+    {id:'k3a2', correct:14.5, tol:0.2},
+    {id:'k3a3', correct:14.5, tol:0.2},
+    {id:'k3a4', correct:10, tol:0.2},
+    {id:'k3a5', correct:14, tol:0.2}
+  ];
+  let lkpdScore = 0;
+  lkpdAnswers.forEach(item=>{
+    const v = parseFloat(data[item.id]);
+    if(!isNaN(v) && Math.abs(v-item.correct) <= item.tol) lkpdScore += 10;
+  });
+
+  // Quiz scoring (Kegiatan 5b) - 10 questions x 5 pts
+  let quizScore = 0;
+  RADIO_NAMES.forEach(name=>{
+    if(data[name] && data[name] === QUIZ_KEY[name]) quizScore += 5;
+  });
+
+  // Participation
+  let filled = 0;
+  PARTICIPATION_TEXT_IDS.forEach(id=>{
+    if(data[id] && String(data[id]).trim().length > 0) filled++;
+  });
+  CHECKBOX_IDS.forEach(id=>{ if(data[id]) filled++; });
+  const participationTotal = PARTICIPATION_TEXT_IDS.length + CHECKBOX_IDS.length;
+  const participationPct = Math.round((filled/participationTotal)*100);
+
+  const total = lkpdScore + quizScore;
+  return {lkpdScore, quizScore, total, participationPct, data};
+}
+
+function updateRapor(){
+  const result = computeScore();
+  const d = result.data;
+  document.getElementById('rNama').textContent = d.studentName || '(belum diisi)';
+  document.getElementById('rKelas').textContent = d.studentClass || '-';
+  document.getElementById('rSekolah').textContent = d.studentSchool || '-';
+  document.getElementById('rKelompok').textContent = d.studentGroup || '-';
+  document.getElementById('rTanggal').textContent = new Date().toLocaleDateString('id-ID', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+  document.getElementById('scoreTotal').textContent = result.total;
+  document.getElementById('scoreLKPD').textContent = result.lkpdScore + ' / 50';
+  document.getElementById('scoreKuis').textContent = result.quizScore + ' / 50';
+  document.getElementById('scorePartisipasi').textContent = result.participationPct + '%';
+
+  document.getElementById('fillLKPD').style.width = ((result.lkpdScore/50)*100)+'%';
+  document.getElementById('fillKuis').style.width = ((result.quizScore/50)*100)+'%';
+  document.getElementById('fillPartisipasi').style.width = result.participationPct+'%';
+
+  const predEl = document.getElementById('predicateText');
+  const msgEl = document.getElementById('recapMessageText');
+  let pred='', bg='', msg='';
+  if(result.total >= 90){ pred='🌟 Sangat Baik'; bg='#FFC93C'; msg='Luar biasa! Pemahamanmu tentang statistika dan kepedulianmu pada SDG 14 sangat baik. Lanjutkan menjadi pejuang numerasi dan pejuang laut! 🐢🌊'; }
+  else if(result.total >= 75){ pred='👍 Baik'; bg='#2E8B57'; msg='Bagus! Pemahamanmu sudah baik. Coba tinjau kembali soal yang belum tepat agar makin mantap.'; }
+  else if(result.total >= 60){ pred='🙂 Cukup'; bg='#1B7FA3'; msg='Kamu sudah di jalur yang benar. Pelajari kembali bagian mean, median, modus, dan jangkauan, lalu coba lagi soal-soal yang belum tepat.'; }
+  else { pred='💪 Perlu Bimbingan'; bg='#FF6F59'; msg='Jangan menyerah! Diskusikan kembali materi ini bersama gurumu, lalu coba kerjakan kembali bagian LKPD dan kuis.'; }
+  predEl.textContent = pred;
+  predEl.style.background = bg;
+  predEl.style.color = '#fff';
+  msgEl.textContent = msg;
+}
+
+function downloadResult(){
+  const result = computeScore();
+  const d = result.data;
+  const tgl = new Date().toLocaleDateString('id-ID', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  const lines = [
+    '=== RAPOR NILAI SISWA ===',
+    'Modul: Pengembangan Modul Pembelajaran Matematika Berbasis PBL Terintegrasi SDGs',
+    'Materi: Statistika - Konteks Sampah Laut Kepulauan Riau',
+    '',
+    'Nama Siswa   : ' + (d.studentName || '-'),
+    'Kelas        : ' + (d.studentClass || '-'),
+    'Asal Sekolah : ' + (d.studentSchool || '-'),
+    'Kelompok     : ' + (d.studentGroup || '-'),
+    'Tanggal      : ' + tgl,
+    '',
+    '--- RINCIAN NILAI ---',
+    'Skor LKPD Statistika (Kegiatan 3) : ' + result.lkpdScore + ' / 50',
+    'Skor Kuis Evaluasi (Kegiatan 5b)  : ' + result.quizScore + ' / 50',
+    'Tingkat Partisipasi               : ' + result.participationPct + '%',
+    'NILAI AKHIR                       : ' + result.total + ' / 100',
+    '',
+    'Selamat telah menyelesaikan modul! Teruslah peduli pada kelestarian ekosistem laut. 🌊🐢'
+  ];
+  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Rapor_Nilai_' + (d.studentName ? d.studentName.replace(/\s+/g,'_') : 'Siswa') + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function resetAll(){
+  if(confirm('Yakin ingin menghapus seluruh jawabanmu dan mengulang modul dari awal? Tindakan ini tidak dapat dibatalkan.')){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    location.reload();
+  }
+}
+
+window.addEventListener('DOMContentLoaded', function(){
+  loadSaved();
+  goToPage(currentPage);
+});
+</script>
+</body>
+</html>
